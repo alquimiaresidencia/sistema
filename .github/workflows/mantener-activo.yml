@@ -1,0 +1,35 @@
+# Mantiene activa la base de Supabase de Alquimia (el plan gratis la pausa tras 7 días sin uso)
+# y registra actividad en el repositorio para que GitHub no apague esta tarea a los 60 días.
+name: Mantener activa la base
+
+on:
+  schedule:
+    - cron: "17 12 */3 * *"   # cada 3 días, 9:17 de Argentina
+  workflow_dispatch: {}         # permite correrla a mano desde la pestaña Actions
+
+permissions:
+  contents: write
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Consultar la base de Supabase
+        run: |
+          curl -sSf -X POST "https://qkqgjsampoytzdinodhi.supabase.co/rest/v1/rpc/ping" \
+            -H "apikey: sb_publishable_t4V92kTNe0BY2ilSpgavgA_g9VfbLGL" \
+            -H "Content-Type: application/json" -d '{}'
+          echo
+          echo "Base activa"
+
+      - uses: actions/checkout@v4
+
+      - name: Registrar actividad del repositorio
+        run: |
+          mkdir -p .github
+          date -u +"%Y-%m-%dT%H:%M:%SZ" > .github/ultimo-ping.txt
+          git config user.name "mantener-activo"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add .github/ultimo-ping.txt
+          git commit -m "Mantener activa la base" || echo "sin cambios"
+          git push
