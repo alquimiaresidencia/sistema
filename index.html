@@ -801,6 +801,12 @@ async function entrar(session){
     mostrarMensajeLogin('Tu usuario (<b>'+esc(session.user.email)+'</b>) todavía no está habilitado.<br>Pedile a la administración que lo active.<br><br><button class="btn btn-outline btn-sm" onclick="salir()">Salir</button>');
     return;
   }
+  if(p.rol==='Limpieza' || p.rol==='Mantenimiento'){
+    const url = p.rol==='Limpieza' ? 'https://alquimiaresidencia.github.io/limpieza/' : 'https://alquimiaresidencia.github.io/mantenimiento/';
+    try{ await sb.auth.signOut(); }catch(e){}
+    mostrarMensajeLogin('Tu usuario es de <b>'+esc(p.rol)+'</b> y no tiene acceso a las historias clínicas.<br>Entrá por acá: <a href="'+url+'">'+url+'</a>');
+    return;
+  }
   PERFIL = p;
   try{ await cargarTodo(); }
   catch(e){ mostrarMensajeLogin('No se pudieron cargar los datos: '+esc(traducirError(e))+'<br><br><button class="btn btn-outline btn-sm" onclick="location.reload()">Reintentar</button>'); return; }
@@ -863,7 +869,7 @@ async function cambiarPassword(){
 }
 
 /* ── Usuarios (solo administración) ── */
-const ROLES_PERSONAL = ['Administración','Médico/a','Enfermería','Asistente geriátrico/a','Kinesiología','Nutrición','Psicología','Trabajo social','Terapia ocupacional','Otro'];
+const ROLES_PERSONAL = ['Administración','Médico/a','Enfermería','Asistente geriátrico/a','Kinesiología','Nutrición','Psicología','Trabajo social','Terapia ocupacional','Limpieza','Mantenimiento','Otro'];
 function renderUsuarios(){
   const lista = Object.values(PERFILES).sort((a,b)=>(b.activo-a.activo)||(a.nombre||a.email).localeCompare(b.nombre||b.email));
   document.getElementById('usuariosBody').innerHTML = lista.map(p=>`
